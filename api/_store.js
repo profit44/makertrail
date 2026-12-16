@@ -37,7 +37,9 @@ async function writeRaw(p, buf, contentType, opts = {}) {
   else if (!opts.createOnly) o.allowOverwrite = true;
   try { await put(p, buf, o); }
   catch (e) {
-    if (/exist|precondition|ifMatch|if-match|412/i.test(String(e && (e.name + " " + e.message)))) throw conflict();
+    const msg = String(e && (e.name + " " + e.message));
+    console.error("blob put failed", p, msg.slice(0, 300));
+    if (/exist|precondition|ifMatch|if-match|412/i.test(msg)) throw conflict();
     throw e;
   }
 }

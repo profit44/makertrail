@@ -8,6 +8,7 @@ async function call(method, path, body) {
 const post = (b) => call("POST", "/api/orders", b);
 const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from("makertrail-test-photo"), Buffer.from([0xff, 0xd9])]).toString("base64");
 
+const trace = []; const _f = globalThis.fetch; globalThis.fetch = async (...a) => { const r = await _f(...a); const c = r.clone(); trace.push(a[0] + " " + r.status + " " + (await c.text()).slice(0, 160)); return r; };
 let r = await call("GET", "/api/config"); assert.equal(r.j.sharedStore, true);
 r = await call("GET", "/api/orders?id=demo-teak"); assert.equal(r.status, 200);
 
@@ -37,7 +38,7 @@ const img = await fetch(base + ph.photo); assert.equal(img.status, 200); assert.
 r = await post({ op: "act", id, action: "proof", demoUser: "t_maker", note: "x", photo: "data:image/png;base64,AAAA" }); assert.equal(r.status, 400);
 // changes + re-proof + release
 r = await post({ op: "act", id, action: "release", demoUser: "t_maker" }); assert.equal(r.status, 403);
-r = await post({ op: "act", id, action: "changes", demoUser: "t_buyer", note: "show the receipt" }); assert.equal(r.j.order.stages[0].status, "changes");
+r = await post({ op: "act", id, action: "changes", demoUser: "t_buyer", note: "show the receipt" }); if (!r.j.order) console.log(trace.join("\n")); assert.equal(r.j.order.stages[0].status, "changes");
 r = await post({ op: "act", id, action: "proof", demoUser: "t_maker", note: "receipt shown" }); assert.equal(r.j.order.stages[0].status, "proof");
 r = await post({ op: "act", id, action: "release", demoUser: "t_buyer" }); assert.equal(r.j.order.stages[0].status, "released"); assert.equal(r.j.order.stages[0].payout, 2.97);
 // remaining stages
