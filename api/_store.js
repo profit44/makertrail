@@ -19,7 +19,7 @@ async function readRaw(p) {
   const r = await get(p, { access: "private", useCache: false });
   if (!r || r.statusCode !== 200 || !r.stream) return null;
   const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
-  if (process.env.MT_DEBUG) console.error("blob get", p, JSON.stringify(r.blob.etag), r.headers && r.headers.get("etag"));
+  console.error("blob get", p, JSON.stringify(r.blob.etag), r.headers && r.headers.get("etag"));
   return { buf, etag: r.blob.etag };
 }
 
