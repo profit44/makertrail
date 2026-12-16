@@ -28,3 +28,6 @@ textarea{min-height:70px}
 ol.steps li{margin:8px 0}
 @media (max-width:560px){nav{order:3;width:100%}h1{font-size:1.35rem}}
 main:focus{outline:none}
+
+nav a{white-space:nowrap}
+.btn.small{white-space:nowrap}

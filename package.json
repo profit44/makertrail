@@ -10,6 +10,7 @@
     "test": "node test/flow.test.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "pi-backend": "0.1.3"
   }
 }

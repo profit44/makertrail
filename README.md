@@ -39,16 +39,18 @@ Outside Pi Browser the app runs in a clearly labelled **demo mode**: sign-in and
 ### Not done yet (honest list)
 
 - **App registration** in the Pi Developer Web Console (needs the owner's Pi account), then setting `PI_API_KEY`, `PI_WALLET_PRIVATE_SEED`, `PI_SANDBOX` in Vercel and replacing `validation-key.txt`.
-- **Shared database.** Orders currently live in the browser. Production needs a server store (e.g. Postgres) so buyer and maker on different phones see the same order, and so the server can check payment amounts and the caller's role (TODOs marked in `api/pi/*.js`).
-- **Photo storage** (currently compressed data URLs) should move to object storage.
+- ~~Shared database~~ Done: orders live in a private Vercel Blob store (`api/_store.js`, `api/orders.js`); all writes run the state machine on the server with role checks and optimistic concurrency.
+- ~~Photo storage~~ Done: proof photos are stored as JPEGs in the private Blob store and served via `/api/photo`; the server computes the SHA-256 fingerprint.
 - **Disputes** beyond "request changes" and mutual cancel (e.g. community arbitrators) are future work.
 - No real Pi transaction has been made with this app yet.
 
 ## Run locally
 
 ```bash
-python3 -m http.server 8080   # static demo
-npm test                      # core state-machine tests
+npm test                                          # core state-machine tests
+MT_LOCAL_STORE=/tmp/mtstore node test/dev-server.mjs   # local server with API, http://localhost:8793
+node test/api.test.mjs http://localhost:8793           # API + role checks
+node test/e2e.mjs http://localhost:8793 /tmp/mt-e2e     # two-device browser flow (headless Chrome)
 ```
 
 Environment variables (Vercel): `PI_API_KEY`, `PI_WALLET_PRIVATE_SEED`, `PI_SANDBOX` (`true` for Testnet, default).
@@ -57,7 +59,8 @@ Environment variables (Vercel): `PI_API_KEY`, `PI_WALLET_PRIVATE_SEED`, `PI_SAND
 
 - `core.js` – order/stage state machine, fees, auto-release, reputation (pure, tested in `test/flow.test.mjs`)
 - `app.js` – UI and Pi SDK layer
-- `api/` – Vercel serverless functions for the Pi Platform API
+- `api/` – Vercel serverless functions: shared order store (`orders.js`), photos (`photo.js`), Blob helper (`_store.js`), Pi Platform API (`pi/`)
+- `test/` – core, API and two-device browser tests
 - `privacy.html`, `terms.html`
 
 ## License
