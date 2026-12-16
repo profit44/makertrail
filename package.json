@@ -1,0 +1,15 @@
+{
+  "name": "makertrail",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MakerTrail — staged Pi payments with photo proof for made-to-order work (Pi Next Hackathon)",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/flow.test.mjs"
+  },
+  "dependencies": {
+    "pi-backend": "0.1.3"
+  }
+}
