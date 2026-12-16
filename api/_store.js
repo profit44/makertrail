@@ -19,7 +19,6 @@ async function readRaw(p) {
   const r = await get(p, { access: "private", useCache: false });
   if (!r || r.statusCode !== 200 || !r.stream) return null;
   const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
-  if (false) console.error("blob get", p, JSON.stringify(r.blob.etag), r.headers && r.headers.get("etag"));
   // Blob may return a weak ETag (W/"..."); If-Match needs the strong form or every later write fails with 412.
   return { buf, etag: String(r.blob.etag || "").replace(/^W\//, "") };
 }
@@ -40,7 +39,6 @@ async function writeRaw(p, buf, contentType, opts = {}) {
   try { await put(p, buf, o); }
   catch (e) {
     const msg = String(e && (e.name + " " + e.message));
-    console.error("blob put failed", p, msg.slice(0, 300));
     if (/exist|precondition|ifMatch|if-match|412/i.test(msg)) throw conflict();
     throw e;
   }
